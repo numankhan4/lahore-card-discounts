@@ -51,6 +51,16 @@ async def main():
         assert d == sorted(d) and d[0] < .2, d; print('near', d[:8]); await g.evaluate('scrollTo(0,0)'); assert await wide(g) <= 390; await g.click('[data-d="6"]'); await g.screenshot(path='/tmp/app-6.png')
         await g.locator('[data-b]').first.click(); assert 'away' in await g.inner_text('#pb .br li'); await g.screenshot(path='/tmp/app-7.png'); await g.click('#shut')
         await g.click('#near'); assert await g.get_attribute('#near', 'aria-pressed') == 'false'
+        # perks: the plan, each card, the sums, ticks that stay
+        await g.click('nav [href="#perks"]'); await g.wait_for_selector('#plan li'); await g.screenshot(path='/tmp/app-8.png', full_page=True)
+        t = await g.inner_text('#plan'); assert 'BOP World' in t and '12,000 a year' in t, t
+        await g.fill('#spend', '170000'); t = await g.inner_text('#plan'); assert '45,400 a year' in t, t  # 20,400 in points and the 25,000 fee
+        await g.click('[data-v="100000"]')
+        for i in own:
+            await g.click(f'#perks [data-v="{i}"]'); t = await g.inner_text('#perks'); assert 'undefined' not in t and 'NaN' not in t and 'null' not in t; assert await wide(g) <= 390
+            await g.screenshot(path=f'/tmp/perk-{own.index(i)}.png', full_page=True)
+        assert '19 months' in t, t
+        await g.locator('.todo input').first.check(); assert (await g.inner_text('#count')).startswith('1 of 3'); await g.reload(); await g.wait_for_selector('#count'); assert (await g.inner_text('#count')).startswith('1 of 3')
         # better card
         await g.click('nav [href="#better"]'); await g.wait_for_selector('.opt', state='attached'); t = await g.inner_text('#better'); assert 'undefined' not in t and 'NaN' not in t
         assert await wide(g) <= 390; print(await g.locator('.opt').count(), 'cards to compare'); await g.screenshot(path='/tmp/app-3.png', full_page=True); await g.click(f'[data-k="from"][data-v="{own[2]}"]'); await g.screenshot(path='/tmp/app-5.png', full_page=True)
@@ -61,7 +71,10 @@ async def main():
         await g.goto(URL + '#eat'); await g.reload(); await g.wait_for_selector('#list li'); assert not errors, errors
         await c.set_offline(True); await g.reload(); await g.wait_for_selector('#list li'); errors.clear()
         # no card, and a date after the offers end
-        c, g = await phone(color_scheme='dark'); await g.goto(URL); await g.click('#skip'); await g.wait_for_selector('#list li'); await g.click('[data-d=""]'); print('Every card', await g.inner_text('#n')); await g.click('nav [href="#better"]'); await g.wait_for_selector('#pick')
+        c, g = await phone(color_scheme='dark'); await g.goto(URL); await g.click('#skip'); await g.wait_for_selector('#list li'); await g.click('[data-d=""]'); print('Every card', await g.inner_text('#n')); await g.click('nav [href="#better"]'); await g.wait_for_selector('#pick'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#pick2')
+        # perks of every card
+        c, g = await phone(); await g.goto(URL); [await x.check() for x in await g.locator('#mine input').all()]; await g.click('#go'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#plan li')
+        for x in await g.locator('#perks .cd button').all(): await x.click(); t = await g.inner_text('#perks'); assert 'undefined' not in t and 'NaN' not in t and 'null' not in t, t
         c, g = await phone(); await g.clock.set_fixed_time('2027-06-30T12:00:00+05:00'); await g.goto(URL); await g.check(f'[value="{own[2]}"]'); await g.click('#go'); await g.wait_for_selector('#none:not([hidden])'); print('After the end date:', await g.inner_text('#none'))
         assert not errors, errors
         print('OK'); await b.close()

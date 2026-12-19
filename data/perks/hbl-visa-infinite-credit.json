@@ -1,0 +1,42 @@
+{
+ "sources": [
+  "https://www.hbl.com/personal/cards/credit-cards/hbl-infinite-creditcard",
+  "https://pakfinhub.com/banks/hbl/reward-points.html"
+ ],
+ "points": {
+  "name": "points",
+  "rs": 25,
+  "value": null,
+  "expiry": "One guide says points do not end while the card is active.",
+  "earns": "Shopping payments. Payments abroad earn 4 times the points."
+ },
+ "use": [
+  {
+   "what": "Lower your card bill",
+   "best": true,
+   "how": "In the HBL Mobile app: Credit Card, then Reward Points. The app shows what your points are worth."
+  },
+  {
+   "what": "Flights",
+   "how": "Buy the ticket on the airline's own website with this card, then use points for that payment."
+  },
+  {
+   "what": "Phones and home appliances",
+   "how": "Choose from the rewards list in the HBL Mobile app."
+  }
+ ],
+ "lounge": "More than 1,300 airport lounges",
+ "todo": [
+  {
+   "id": "bonus",
+   "title": "100,000 bonus points every year",
+   "how": "You get them when you activate the card, and again each year. Check that they arrived in the HBL Mobile app."
+  },
+  {
+   "id": "lounge",
+   "title": "Airport lounges",
+   "how": "Install the Visa Airport Companion app and register this card. You start with 2 free visits a year, with one guest. A payment of 5 US dollars or more abroad or on a foreign website every 90 days makes visits unlimited."
+  }
+ ],
+ "careful": []
+}

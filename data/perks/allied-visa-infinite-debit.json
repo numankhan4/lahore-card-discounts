@@ -1,0 +1,38 @@
+{
+ "sources": [
+  "https://www.abl.com/personal/cards/debit-cards/visa-infinite-debit-card/"
+ ],
+ "points": null,
+ "use": [],
+ "lounge": "Lahore, Karachi, Islamabad and Multan lounges, and lounges abroad",
+ "todo": [
+  {
+   "id": "cip",
+   "title": "Lounges in Pakistan",
+   "how": "Free for you and one guest on international flights from Lahore, Karachi, Islamabad and Multan. Show the card."
+  },
+  {
+   "id": "lounge",
+   "title": "Lounges abroad",
+   "how": "Install the Visa Airport Companion app and register this card. You start with 2 free visits a year. One international payment each year makes your visits unlimited. Make it 10 days before you travel, and ask if a guest is charged."
+  },
+  {
+   "id": "warranty",
+   "title": "Double warranty",
+   "how": "The maker's warranty is doubled, up to one more year, on items that qualify. Pay with this card and keep the receipt."
+  },
+  {
+   "id": "travel",
+   "title": "Travel insurance",
+   "how": "It covers you, your husband or wife, and up to 5 children, on trips up to 90 days. Ask the bank for the paper before you travel."
+  },
+  {
+   "id": "hotel",
+   "title": "Better hotel stays",
+   "how": "Book at visaluxuryhotels.com for free Wi-Fi, late checkout and a better room when one is free."
+  }
+ ],
+ "careful": [
+  "If the balance stays too low for 3 months, the bank blocks the card."
+ ]
+}

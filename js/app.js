@@ -3,6 +3,7 @@ import { $, loadBase, loadOffers, mine } from './core.js';
 
 const pages = {
   eat: { el: 'eat', title: 'Where to eat today?', load: () => import('./eat.js') },
+  perks: { el: 'perks', title: 'Get more from your cards', lead: 'Which card to use, what your points are worth, and the benefits to set up.', load: () => import('./perks.js') },
   better: { el: 'better', title: 'Is there a better card for you?', lead: 'Compare your card with others for eating out in Lahore.', load: () => import('./better.js') },
   cards: { el: 'mine', title: 'Which cards do you have?', lead: 'Tick your cards. The app then shows only your discounts.', load: () => import('./cards.js') }
 };

@@ -1,0 +1,53 @@
+{
+ "sources": [
+  "https://www.sc.com/pk/promotions/credit-card-rewards/",
+  "https://av.sc.com/pk/content/docs/pk-rewards-terms-conditions.pdf",
+  "https://www.sc.com/pk/credit-cards/mastercard-platinum/apply-now/"
+ ],
+ "points": {
+  "name": "points",
+  "rs": 40,
+  "value": 0.35,
+  "expiry": "No end date is listed.",
+  "earns": "Shopping payments only."
+ },
+ "feePoints": 47200,
+ "use": [
+  {
+   "what": "Remove the yearly fee",
+   "points": 47200,
+   "best": true,
+   "how": "Ask for code PRAF-0001 by phone.",
+   "call": "111002002"
+  },
+  {
+   "what": "Shopping vouchers",
+   "worth": 0.35,
+   "how": "2,857 points give a Rs 1,000 voucher, for example ChenOne, HKB or Enem. Gerry's Travel: Rs 5,000 for 14,286 points. A voucher works for 3 months.",
+   "call": "111002002"
+  }
+ ],
+ "lounge": "More than 25 airport lounges",
+ "todo": [
+  {
+   "id": "points",
+   "title": "Find your points",
+   "how": "Look at your monthly statement, or call and ask. Then ask if you have enough to remove the yearly fee.",
+   "call": "111002002"
+  },
+  {
+   "id": "priceless",
+   "title": "Buy one, get one free",
+   "how": "Install the Mastercard Priceless Specials app and register this card. The bank lists deals at more than 2,300 brands in Pakistan."
+  },
+  {
+   "id": "lounge",
+   "title": "Airport lounges",
+   "how": "Install the Mastercard Airport Pass app and register this card. The bank says unlimited visits, but one guide says 6 a year, so check in the app."
+  }
+ ],
+ "careful": [
+  "You cannot use your points while the bill is overdue.",
+  "If you cancel this card, use the points within 30 days."
+ ]
+}

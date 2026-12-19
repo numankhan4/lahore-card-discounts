@@ -1,0 +1,51 @@
+{
+ "sources": [
+  "https://www.bop.com.pk/view.aspx?id=3373",
+  "https://www.bop.com.pk/view.aspx?id=3374"
+ ],
+ "points": {
+  "name": "points",
+  "rs": 100,
+  "value": 1,
+  "expiry": "Points last 3 years.",
+  "earns": "Shopping and online payments. Cash withdrawals and fees are not counted."
+ },
+ "feeSpend": 2000000,
+ "apr": 42,
+ "use": [
+  {
+   "what": "Pay in a shop or online",
+   "worth": 1,
+   "best": true,
+   "how": "Choose points in the digiBOP app, then pay anywhere that takes Mastercard."
+  },
+  {
+   "what": "Ask by phone",
+   "worth": 1,
+   "how": "Call from your registered number.",
+   "call": "111267200"
+  }
+ ],
+ "lounge": "Airport lounges in Pakistan and abroad",
+ "todo": [
+  {
+   "id": "points",
+   "title": "Find your points",
+   "how": "Open the digiBOP app and look at your reward points. 1 point is worth Rs 1."
+  },
+  {
+   "id": "auto",
+   "title": "Pay the full bill by itself",
+   "how": "Set auto debit to the total amount, not the minimum. This needs a BOP account. From another bank, pay with 1Bill."
+  },
+  {
+   "id": "lounge",
+   "title": "Airport lounges",
+   "how": "The bank lists lounges in Pakistan and abroad, but not how many visits are free. Ask before you travel.",
+   "call": "111267200"
+  }
+ ],
+ "careful": [
+  "Instalment plans work from Rs 3,000, but the bank adds service charges every month."
+ ]
+}

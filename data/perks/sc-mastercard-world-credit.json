@@ -1,0 +1,51 @@
+{
+ "sources": [
+  "https://www.sc.com/pk/promotions/credit-card-rewards/",
+  "https://www.sc.com/pk/credit-cards/mastercard-world/apply-now/"
+ ],
+ "points": {
+  "name": "miles",
+  "rs": 40,
+  "value": null,
+  "expiry": "No end date is listed.",
+  "earns": "Shopping payments only."
+ },
+ "feePoints": 33000,
+ "use": [
+  {
+   "what": "Remove the yearly fee",
+   "points": 33000,
+   "best": true,
+   "how": "Ask for code PRAF 0015 by phone.",
+   "call": "111002002"
+  },
+  {
+   "what": "Airline tickets",
+   "how": "Miles work for a ticket on any airline. The bank's page does not give the value, so ask first.",
+   "call": "111002002"
+  }
+ ],
+ "lounge": "More than 1,000 airport lounges",
+ "todo": [
+  {
+   "id": "points",
+   "title": "Find your miles",
+   "how": "Look at your monthly statement, or call and ask.",
+   "call": "111002002"
+  },
+  {
+   "id": "priceless",
+   "title": "Buy one, get one free",
+   "how": "Install the Mastercard Priceless Specials app and register this card. The bank lists deals at more than 2,300 brands in Pakistan."
+  },
+  {
+   "id": "lounge",
+   "title": "Airport lounges",
+   "how": "Install the Mastercard Airport Pass app and register this card. The bank says unlimited visits, but one guide says 12 a year, so check in the app."
+  }
+ ],
+ "careful": [
+  "You cannot use your miles while the bill is overdue.",
+  "If you cancel this card, use the miles within 30 days."
+ ]
+}

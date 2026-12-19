@@ -1,0 +1,21 @@
+{
+ "sources": [
+  "https://www.abl.com/personal/cards/credit-cards/visa-platinum-credit-card/"
+ ],
+ "points": null,
+ "use": [],
+ "lounge": "Lahore and Islamabad lounges, and 6 free visits a year abroad",
+ "todo": [
+  {
+   "id": "cip",
+   "title": "Lounges in Pakistan",
+   "how": "Free at Lahore and Islamabad airports. Show the card."
+  },
+  {
+   "id": "lounge",
+   "title": "Lounges abroad, 6 free visits a year",
+   "how": "Show the card and say \"LoungeKey\". More visits cost 30 US dollars each. An older page of the bank says every visit is charged, so ask before you travel."
+  }
+ ],
+ "careful": []
+}

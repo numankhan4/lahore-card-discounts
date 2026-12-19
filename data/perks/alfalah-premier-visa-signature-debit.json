@@ -1,0 +1,67 @@
+{
+ "sources": [
+  "https://bankalfalah.com/premier/debit-card/premier-visa-signature-debit-card/",
+  "https://www.bankalfalah.com/premier/orbit-rewards/",
+  "https://www.bankalfalah.com/digital-banking/orbit-rewards/"
+ ],
+ "points": {
+  "name": "Orbits",
+  "rs": 250,
+  "value": 1,
+  "expiry": "Orbits end after 24 months.",
+  "earns": "Card payments in shops.",
+  "note": "The bank shows this rate for its Visa Signature and Islamic Premier cards. Check yours in the Alfa app."
+ },
+ "use": [
+  {
+   "what": "Flights and hotels",
+   "worth": 3,
+   "upto": true,
+   "best": true,
+   "how": "Book with Jetsetter from the bank. Premier customers get up to 3 times the value."
+  },
+  {
+   "what": "Shopping on AlfaMall, or shops that take Orbits",
+   "worth": 1,
+   "how": "Choose Orbits when you pay in the Alfa app or on alfamall.com."
+  },
+  {
+   "what": "Mobile top-up and bills",
+   "worth": 1,
+   "how": "In the Alfa app. Orbits can pay up to half of each bill."
+  }
+ ],
+ "lounge": "Lahore, Islamabad, Multan, Sialkot and Karachi lounges, and up to 8 free visits a year abroad",
+ "todo": [
+  {
+   "id": "points",
+   "title": "Find your Orbits",
+   "how": "Open the Alfa app and look at your Orbits. Use the oldest ones before they end."
+  },
+  {
+   "id": "cip",
+   "title": "Lounges in Pakistan",
+   "how": "Show this card at the CIP lounge in Lahore, Islamabad, Multan or Sialkot, or the Majestic lounge in Karachi. It is free."
+  },
+  {
+   "id": "lounge",
+   "title": "Lounges abroad, 8 free visits a year",
+   "how": "Install the Visa Airport Companion app and register this card. The first visit needs nothing. For the other 7, pay at least 5 US dollars with the card in the 90 days before. A guest costs 32 dollars."
+  },
+  {
+   "id": "protect",
+   "title": "Protection on things you buy",
+   "how": "Purchases are covered, and some items get a longer warranty. Pay with this card and keep the receipt. Ask the bank for the limits.",
+   "call": "02111225111"
+  },
+  {
+   "id": "travel",
+   "title": "Travel insurance",
+   "how": "It is included. Ask the bank for the cover amount and the paper before you travel.",
+   "call": "02111225111"
+  }
+ ],
+ "careful": [
+  "The card is free only while you keep Premier status."
+ ]
+}

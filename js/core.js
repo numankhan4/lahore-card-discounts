@@ -36,6 +36,10 @@ export function loadOffers(id) {
     return ready[id] = m;
   }).catch(e => { delete files[id]; throw e });
 }
+// benefits of one card, loaded only on the Perks page
+const gives = {};
+export const loadPerks = async id => gives[id] ??= await json(`data/perks/${id}.json`);
+export const perks = id => gives[id];
 export const offers = id => ready[id] ?? new Map();
 
 // straight-line kilometres between two [latitude, longitude] points

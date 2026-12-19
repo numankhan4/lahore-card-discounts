@@ -25,6 +25,13 @@ for c in cards:
         if not (1 <= o[0] <= 100 and re.fullmatch('1?2?3?4?5?6?7?', o[1]) and o[1] and o[2] >= 0): bad.append(f'{f.name}: {n} {o}')
         if end and not re.fullmatch(r'\d{4}-\d\d-\d\d', end): bad.append(f'{f.name}: {n} end date')
     print(f"{c['id']}: {len(d['offers'])} offers")
+for c in cards:
+    f = D / 'perks' / (c['id'] + '.json')
+    if not f.exists(): bad.append(f'perks/{f.name} is missing'); continue
+    d = json.loads(f.read_text()); q = d['points']
+    if not d.get('sources') or not d.get('todo'): bad.append(f'perks/{f.name}: needs sources and todo')
+    if q and not (q['rs'] > 0 and (q['value'] is None or 0 < q['value'] < 10) and d['use']): bad.append(f'perks/{f.name}: points')
+    if len({t['id'] for t in d['todo']}) != len(d['todo']): bad.append(f'perks/{f.name}: two todo items share an id')
 extra = {f.stem for f in (D / 'offers').glob('*.json')} - {c['id'] for c in cards}
 if extra: bad.append(f'offer files with no card: {extra}')
 if names - used: bad.append(f'places with no offer: {sorted(names - used)}')
