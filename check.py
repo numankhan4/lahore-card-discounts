@@ -7,6 +7,8 @@ if len(names) != len(places): bad.append('two places have the same name')
 for p in places:
     if not p.get('food'): bad.append(f"{p['name']}: no food type")
     if not 0 <= p.get('rating', 0) <= 5: bad.append(f"{p['name']}: rating")
+    for x in [p, *p.get('branches', [])]:
+        if 'at' in x and not (31.2 < x['at'][0] < 31.8 and 74.0 < x['at'][1] < 74.7): bad.append(f"{p['name']}: position is not in Lahore")
     for b in p.get('branches', []):
         if not all(b.get(k) for k in ('area', 'name', 'address')): bad.append(f"{p['name']}: branch needs area, name and address")
 for c in cards:
@@ -26,5 +28,7 @@ for c in cards:
 extra = {f.stem for f in (D / 'offers').glob('*.json')} - {c['id'] for c in cards}
 if extra: bad.append(f'offer files with no card: {extra}')
 if names - used: bad.append(f'places with no offer: {sorted(names - used)}')
+no = [p['name'] for p in places if not p.get('at') and not any('at' in b for b in p.get('branches', []))]
+print(f'{len(no)} places with no position')
 print('\n'.join(bad) or f'OK {len(places)} places, {len(cards)} cards')
 sys.exit(bool(bad))

@@ -35,8 +35,9 @@
 </div></header>
 
 <div id="eat" hidden>
-<div class="bar"><div class="in"><b id="n" aria-live="polite"></b><button id="fav" class="bt" type="button" aria-pressed="false">Saved</button><button id="more" class="bt" type="button">Filters</button></div></div>
+<div class="bar"><div class="in"><b id="n" aria-live="polite"></b><button id="near" class="bt" type="button" aria-pressed="false">Near me</button><button id="fav" class="bt" type="button" aria-pressed="false">Saved</button><button id="more" class="bt" type="button">Filters</button></div></div>
 <main class="in">
+<p id="geo" role="status" hidden></p>
 <div id="on"></div>
 <ul id="list"></ul>
 <div id="sent"></div>
@@ -51,7 +52,7 @@
 
 <dialog id="flt" aria-labelledby="fn"><div class="dh"><h2 id="fn">Filters</h2><button type="button" data-x="flt">Close</button></div><div class="db">
 <fieldset><legend>Minimum discount</legend><div class="off" id="off"></div></fieldset>
-<label>Sort by<select id="sort"><option value="off">Best offer</option><option value="rate">Best rating</option><option value="cap">Highest maximum saving</option><option value="name">A to Z</option></select></label>
+<label>Sort by<select id="sort"><option value="off">Best offer</option><option value="near">Nearest to me</option><option value="rate">Best rating</option><option value="cap">Highest maximum saving</option><option value="name">A to Z</option></select></label>
 <label>Area<select id="area"></select></label>
 <label>Food<select id="type"></select></label>
 <label>Rating<select id="rate"><option value="0">Any</option><option value="4">4.0 or higher</option><option value="4.3">4.3 or higher</option><option value="4.5">4.5 or higher</option></select></label>

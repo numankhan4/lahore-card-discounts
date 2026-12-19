@@ -43,6 +43,14 @@ async def main():
         await g.fill('#q', 'packages mall'); await g.wait_for_selector('[data-u="q"]'); print('Packages Mall', await g.inner_text('#n')); await g.click('#clear')
         await g.locator('[data-s]').first.click(); await g.click('#fav'); assert await g.inner_text('#n') == '1 place'; await g.click('#fav')
         assert await wide(g) <= 390
+        # near me: refused, then allowed at Emporium Mall, then off
+        await g.evaluate('scrollTo(0,0)'); await g.click('#near'); await g.wait_for_function("document.getElementById('geo').textContent.startsWith('Location is off')"); assert await g.locator('#list li').count()
+        await c.grant_permissions(['geolocation']); await c.set_geolocation({'latitude': 31.4677, 'longitude': 74.2660})
+        await g.click('#near'); await g.wait_for_selector('#near[aria-pressed="true"]'); await g.click('[data-d=""]')
+        d = await g.evaluate("[...document.querySelectorAll('#list li')].map(l=>{const m=l.innerText.match(/([\\d.]+) (k?m) away/);return m[1]*(m[2]=='m'?.001:1)})")
+        assert d == sorted(d) and d[0] < .2, d; print('near', d[:8]); await g.evaluate('scrollTo(0,0)'); assert await wide(g) <= 390; await g.click('[data-d="6"]'); await g.screenshot(path='/tmp/app-6.png')
+        await g.locator('[data-b]').first.click(); assert 'away' in await g.inner_text('#pb .br li'); await g.screenshot(path='/tmp/app-7.png'); await g.click('#shut')
+        await g.click('#near'); assert await g.get_attribute('#near', 'aria-pressed') == 'false'
         # better card
         await g.click('nav [href="#better"]'); await g.wait_for_selector('.opt', state='attached'); t = await g.inner_text('#better'); assert 'undefined' not in t and 'NaN' not in t
         assert await wide(g) <= 390; print(await g.locator('.opt').count(), 'cards to compare'); await g.screenshot(path='/tmp/app-3.png', full_page=True); await g.click(f'[data-k="from"][data-v="{own[2]}"]'); await g.screenshot(path='/tmp/app-5.png', full_page=True)

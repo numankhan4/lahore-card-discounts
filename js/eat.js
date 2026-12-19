@@ -1,12 +1,28 @@
 // "Eat out": the list of places with the best of the person's own cards.
-import { $, ALL, DAY, best, card, date, daysLeft, esc, link, mem, mine, offers, places, rs, saving, today, when } from './core.js';
+import { $, ALL, DAY, best, card, date, daysLeft, esc, km, link, mem, mine, offers, places, rs, saving, today, when } from './core.js';
 
 const STEP = 30; // places drawn at a time, so a long list stays fast
 const start = () => ({ card: '', day: today, bill: 0, fav: false, off: 0, q: '', area: '', type: '', rate: '0', sort: 'off' });
 let s = start(), fav = new Set(mem.get('lahore-saved', [])), found = [], drawn = 0, ids = [];
 
+// the phone's location: asked for only after a tap, kept in memory, never saved or sent anywhere
+let here = null, hereAt = 0;
+const CITY = [31.5, 74.33];
+const far = d => d < 1 ? Math.max(100, Math.round(d * 10) * 100) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d) + ' km';
+const dist = x => here && x.at ? km(here, x.at) : Infinity;
+const say = t => { $('geo').textContent = t; $('geo').hidden = !t };
+function locate() {
+  const fail = t => { if (!here) s.sort = 'off'; draw(); say(t) };
+  if (!navigator.geolocation) return fail('This browser cannot give your location. Choose an area in Filters instead.');
+  if (!here) say('Finding your location...');
+  navigator.geolocation.getCurrentPosition(g => {
+    here = [g.coords.latitude, g.coords.longitude]; hereAt = Date.now(); draw();
+    say(km(here, CITY) > 60 ? 'You seem to be outside Lahore, so distances are long.' : '');
+  }, e => fail(e.code === 1 ? 'Location is off for this app. Allow it in your phone settings, or choose an area in Filters.' : 'Your location could not be found. Try again, or choose an area in Filters.'),
+  { timeout: 15000, maximumAge: 60000 });
+}
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const map = p => maps([p.name, p.address, 'Lahore'].filter(Boolean).join(', '));
+const map = (p, b) => maps((b ? [p.name, b.address, b.name, 'Lahore'] : [p.name, p.address, 'Lahore']).filter(Boolean).join(', '));
 const photos = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 const limit = o => o.cap ? 'up to ' + rs(o.cap) : 'no maximum listed';
 const short = o => card(o.card).short;
@@ -21,22 +37,31 @@ const order = {
   off: (a, b) => best(s.bill)(a.o, b.o) || (b.p.rating || 0) - (a.p.rating || 0),
   rate: (a, b) => (b.p.rating || 0) - (a.p.rating || 0) || (b.p.reviews || 0) - (a.p.reviews || 0),
   cap: (a, b) => (b.o.cap || 0) - (a.o.cap || 0) || b.o.off - a.o.off,
+  near: (a, b) => (a.far === b.far ? 0 : a.far - b.far) || order.off(a, b),
   name: (a, b) => a.p.name.localeCompare(b.p.name)
 };
 
+// the branches that fit the chosen area or search, nearest first when the location is known
+function shown(p) {
+  const b = branches(p), q = s.q.trim().toLowerCase(), byBranch = q && ![p.name, p.food, p.dishes].join(' ').toLowerCase().includes(q);
+  const hit = b.filter(x => (!s.area || x.area === s.area) && (!byBranch || (x.name + ' ' + x.address).toLowerCase().includes(q)));
+  const list = hit.length ? hit : b;
+  if (here) return [[...list].sort((x, y) => (dist(x) === dist(y) ? 0 : dist(x) - dist(y)))[0]];
+  return (s.area || byBranch) && hit.length ? hit : [b[0]];
+}
+const away = p => Math.round((branches(p).length ? dist(shown(p)[0]) : dist(p)) * 10) / 10; // to 100 m, so one building counts as one spot
 function where(p) {
   const b = branches(p);
   if (!b.length) return `<p class="mt">${esc(p.address || 'Location not confirmed')}</p>`;
-  const q = s.q.trim().toLowerCase(), byBranch = q && ![p.name, p.food, p.dishes].join(' ').toLowerCase().includes(q);
-  const hit = b.filter(x => (!s.area || x.area === s.area) && (!byBranch || (x.name + ' ' + x.address).toLowerCase().includes(q)));
-  const show = (s.area || byBranch) && hit.length ? hit : [b[0]], more = b.length - show.length;
+  const show = shown(p), more = b.length - show.length;
   return `<p class="mt">${show.map(x => esc(x.name + ': ' + x.address)).join('<br>')}</p>` +
     (more > 0 ? `<p><button type="button" class="ln" data-n="${esc(p.name)}" data-b="1">+ ${more} more branch${more > 1 ? 'es' : ''} in Lahore</button></p>` : '');
 }
-function row({ p, o }) {
+function row({ p, o, far: d }) {
   const n = esc(p.name), rest = fit(p).slice(1), end = ending(o), saved = fav.has(p.name);
   return `<li><div class="pc">${o.off}%<small>${esc(short(o))}</small></div><div><h2><button type="button" data-n="${n}">${n}</button></h2>
 <p>${p.rating ? `<b>★ ${p.rating.toFixed(1)}</b> <span class="mt">(${p.reviews.toLocaleString('en-US')})</span>` : '<span class="mt">No rating found</span>'} <span class="mt">${esc(p.food)}</span></p>
+${here ? `<p><b>${d < Infinity ? 'About ' + far(d) + ' away' : 'Distance not known'}</b></p>` : ''}
 ${s.bill ? `<p class="sv">Save ${rs(saving(o, s.bill))}, pay ${rs(s.bill - saving(o, s.bill))}</p>` : ''}
 <p>${when(o.days)}, ${limit(o)}${o.note ? '. ' + esc(o.note) : ''}</p>
 ${end ? `<p class="nt">${end}</p>` : ''}
@@ -44,7 +69,7 @@ ${/ask first|confirm/i.test(p.note) ? `<p class="nt">${esc(p.note)}</p>` : ''}
 ${rest.length ? `<p class="mt">Also ${rest.map(x => esc(short(x)) + ' ' + x.off + '%' + (s.bill ? ` (save ${rs(saving(x, s.bill))})` : '')).join(', ')}</p>` : ''}
 ${p.dishes ? `<p class="mt">${esc(p.dishes)}</p>` : ''}
 ${where(p)}
-<div class="act"><button type="button" data-n="${n}">${p.menu ? 'Details and prices' : 'Details'}</button><button type="button" class="bt sb" data-s="${n}" aria-pressed="${saved}">${saved ? 'Saved' : 'Save'}</button>${link(map(p), 'Map')}</div></div></li>`;
+<div class="act"><button type="button" data-n="${n}">${p.menu ? 'Details and prices' : 'Details'}</button><button type="button" class="bt sb" data-s="${n}" aria-pressed="${saved}">${saved ? 'Saved' : 'Save'}</button>${link(here && branches(p).length ? map(p, shown(p)[0]) : map(p), 'Map')}</div></div></li>`;
 }
 function more() {
   if (drawn >= found.length) return;
@@ -54,6 +79,7 @@ function more() {
 function draw() {
   const press = (k, v) => document.querySelectorAll(`#controls [data-${k}], #flt [data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === String(v)));
   press('c', s.card); press('d', s.day); press('o', s.off);
+  $('near').setAttribute('aria-pressed', s.sort === 'near' && !!here);
   $('fav').setAttribute('aria-pressed', s.fav);
   for (const k of ['q', 'area', 'type', 'rate', 'sort']) if ($(k).value !== s[k]) $(k).value = s[k];
   const bill = s.bill ? s.bill.toLocaleString('en-US') : ''; if ($('bill').value !== bill) $('bill').value = bill;
@@ -64,7 +90,7 @@ function draw() {
     && (!s.area || p.area === s.area || branches(p).some(b => b.area === s.area))
     && (!s.type || p.food === s.type)
     && (p.rating || 0) >= +s.rate
-    && (!q || haystack(p).includes(q))).sort(order[s.sort]);
+    && (!q || haystack(p).includes(q))).map(x => ({ ...x, far: away(x.p) })).sort(order[s.sort]);
   drawn = 0; $('list').innerHTML = ''; more();
 
   const count = found.length + (found.length === 1 ? ' place' : ' places');
@@ -85,9 +111,9 @@ function draw() {
 
 const line = o => `<p class="ofr${o.over ? ' gone' : ''}"><b>${esc(short(o))}: ${o.off}% off</b>, ${when(o.days)}<br>${o.cap ? `Saves up to ${rs(o.cap)}, reached at a bill of ${rs(o.cap / o.off * 100)}` : 'No maximum listed'}.${s.bill && !o.over ? ` On ${rs(s.bill)} you save <b>${rs(saving(o, s.bill))}</b>.` : ''}${o.end ? ' ' + (o.over ? 'Ended ' : 'Listed until ') + date(o.end) + (o.over ? ', may be renewed.' : '.') : ''}${o.note ? ' ' + esc(o.note) : ''}</p>`;
 function branchList(p) {
-  const b = [...branches(p)].sort((x, y) => (y.area === s.area) - (x.area === s.area));
+  const b = [...branches(p)].sort((x, y) => (y.area === s.area) - (x.area === s.area) || (dist(x) === dist(y) ? 0 : dist(x) - dist(y)));
   if (!b.length) return `<h3 id="brh">Branches</h3><p style="margin:0">Only the address below was checked. ${link(maps(p.name + ' branches Lahore'), 'Search Google Maps')} for others.</p>`;
-  return `<h3 id="brh">${b.length} branches in Lahore</h3><p class="mt" style="margin:0 0 4px">${esc(p.branchNote || 'The card lists do not say which branches take part, so ask the branch first.')}</p><ul class="br">${b.map(x => `<li><div><b>${esc(x.name)}</b>${x.rating ? ` <span class="mt">★ ${x.rating.toFixed(1)}</span>` : ''}<small>${esc(x.address)}</small>${x.cards ? `<small class="cdx">${esc(x.cards)}</small>` : ''}</div>${link(maps([p.name, x.address, x.name, 'Lahore'].join(', ')), 'Map')}</li>`).join('')}</ul><p class="mt">Branches from ${esc(p.branchSource)}.</p>`;
+  return `<h3 id="brh">${b.length} branches in Lahore</h3><p class="mt" style="margin:0 0 4px">${esc(p.branchNote || 'The card lists do not say which branches take part, so ask the branch first.')}</p><ul class="br">${b.map(x => `<li><div><b>${esc(x.name)}</b>${x.rating ? ` <span class="mt">★ ${x.rating.toFixed(1)}</span>` : ''}<small>${dist(x) < Infinity ? `<b>About ${far(dist(x))} away</b>, ` : ''}${esc(x.address)}</small>${x.cards ? `<small class="cdx">${esc(x.cards)}</small>` : ''}</div>${link(map(p, x), 'Map')}</li>`).join('')}</ul><p class="mt">Branches from ${esc(p.branchSource)}.</p>`;
 }
 function show(name, jump) {
   const p = places.find(x => x.name === name), at = name + ' Lahore', saved = fav.has(name);
@@ -122,9 +148,10 @@ function click(e) {
   }
   if (b.id === 'more') return $('flt').showModal();
   if ('c' in d) s.card = d.c; else if ('d' in d) s.day = d.d; else if ('o' in d) s.off = +d.o;
+  else if (b.id === 'near') { say(''); s.sort = s.sort === 'near' && here ? 'off' : 'near'; if (s.sort === 'near') locate(); if (!here) return; draw(); return toList() }
   else if (b.id === 'fav') { s.fav = !s.fav; s.day = s.fav ? '' : today; draw(); return toList() }
   else if (d.u) s[d.u] = start()[d.u];
-  else if (b.id === 'clear') s = { ...start(), card: s.card, day: s.day, bill: s.bill, fav: s.fav };
+  else if (b.id === 'clear') s = { ...start(), card: s.card, day: s.day, bill: s.bill, fav: s.fav, sort: s.sort };
   else return;
   draw();
 }
@@ -139,7 +166,9 @@ function setup() {
   for (const id of ['controls', 'eat', 'flt', 'pop']) $(id).addEventListener('click', click);
   $('bill').addEventListener('input', e => { s.bill = Math.min(+e.target.value.replace(/\D/g, '') || 0, 9999999); mem.set('lahore-bill', s.bill); draw() });
   let wait; $('q').addEventListener('input', e => { clearTimeout(wait); wait = setTimeout(() => { s.q = e.target.value; draw() }, 80) });
-  for (const k of ['area', 'type', 'rate', 'sort']) $(k).addEventListener('input', e => { s[k] = e.target.value; draw() });
+  for (const k of ['area', 'type', 'rate', 'sort']) $(k).addEventListener('input', e => { s[k] = e.target.value; if (k === 'sort') { say(''); if (s.sort === 'near') locate() } draw() });
+  // coming back to the app later: the person has probably moved
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && s.sort === 'near' && here && Date.now() - hereAt > 180000) locate() });
   new IntersectionObserver(x => x[0].isIntersecting && more(), { rootMargin: '1200px' }).observe($('sent'));
 }
 let done = false;

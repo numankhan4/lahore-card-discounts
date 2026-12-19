@@ -5,7 +5,7 @@ Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no bu
 
 ## Workflow for any change
 1. Make the change. Page text stays in simple English, short, and understandable to someone who has never seen the app.
-2. Run `python3 check.py && python3 test.py`, then look at `/tmp/app-1.png` to `/tmp/app-5.png`.
+2. Run `python3 check.py && python3 test.py`, then look at `/tmp/app-1.png` to `/tmp/app-7.png`.
 3. Commit, push to `main`, then confirm the live page shows the change.
 
 ## Files
@@ -21,12 +21,12 @@ Each card's offers are a separate file, and the app downloads only the files of 
 ## Data
 - `data/cards.json`, one card per line: id, bank, name, short (button text), tag (under the percent), fee (Rs a year before tax, 0 = free), feeNote, waiver, needs (what the bank asks for), extra, note.
 - `data/offers/<card id>.json`: `source`, optional `end` for the whole list, `offers`: place name -> [percent, days, cap, note, end date]. Days are a string, 1 = Monday to 7 = Sunday. Cap 0 = no maximum listed. Offers past their end date hide themselves.
-- `data/places.json`, one place per line: name, food, area, address, rating, reviews, dishes, note, branches, branchSource, branchNote, menu. Place names must match the offers files exactly.
+- `data/places.json`, one place per line: name, food, area, address, rating, reviews, dishes, note, branches, branchSource, branchNote, menu, at. `at` is [latitude, longitude] from Google Maps, to the building or block; for a chain it sits on each branch instead. A place without it goes to the end of "Near me". Place names must match the offers files exactly.
 
 ## Add a card
 1. Add one line to `data/cards.json`.
 2. Add `data/offers/<card id>.json`.
-3. Add places that are new to `data/places.json` (rating and address from Google Maps).
+3. Add places that are new to `data/places.json` (rating, address and `at` from Google Maps).
 No code change is needed. Use a list for that exact card: bank-wide lists often name only the best card per place, which leaves lower cards incomplete.
 
 ## Cards (exact tier matters)
@@ -34,6 +34,9 @@ No code change is needed. Use a list for that exact card: bank-wide lists often 
 - BOP is Mastercard **World Credit**.
 - Standard Chartered Mastercard **Platinum Credit** and **World Credit** are separate cards; never mix their rates.
 - Allied: Visa **Infinite Debit** and Visa **Platinum Credit**. HBL: Visa **Infinite Credit**.
+
+## Near me
+The button in `js/eat.js` asks for the phone's location only after a tap, keeps it in memory, and never saves or sends it. Distances are straight lines, so always say "about". A chain counts by its nearest branch that fits the chosen area.
 
 ## Better card page
 Estimate only: usual saving per meal with the chosen bill, times meals a month, minus the yearly fee. The method is in `js/better.js` and explained on the page. Only cards that save more are suggested; the rest are folded away. Never present it as financial advice, and keep the bank's requirement visible beside every card.
@@ -60,4 +63,4 @@ Estimate only: usual saving per meal with the chosen bill, times meals a month, 
 - Dumpukht and Bukhara: another list gives Alfalah 45%, max Rs 5,000.
 - Burger O'Clock: BOP 40% ended 14 December; another list gives a Rs 2,500 maximum for Alfalah.
 - HBL Visa Infinite Credit is missing from one fee list. Allied Platinum Credit's requirement is not published.
-- Some places have no Google Maps match, so they have no address.
+- Some places have no Google Maps match, so they have no address or position. One Kababjees Bakers branch (Band Road) also has no position.

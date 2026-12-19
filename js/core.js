@@ -38,6 +38,12 @@ export function loadOffers(id) {
 }
 export const offers = id => ready[id] ?? new Map();
 
+// straight-line kilometres between two [latitude, longitude] points
+export const km = (a, b) => {
+  const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r;
+  return Math.hypot(x, y) * 6371;
+};
+
 // rupees saved on a bill; without a bill, rank by percent and then by maximum
 export const saving = (o, bill) => Math.min(bill * o.off / 100, o.cap || Infinity);
 export const best = bill => (a, b) => (bill ? saving(b, bill) - saving(a, bill) : 0) || b.off - a.off || (b.cap || 0) - (a.cap || 0);
