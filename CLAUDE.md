@@ -1,46 +1,63 @@
 # Lahore card discounts
 
-Phone-first page for choosing a Lahore restaurant by bank-card discount. Live: https://numankhan4.github.io/lahore-card-discounts/
-Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no build step.
+Phone-first web app for choosing a Lahore restaurant by bank-card discount. Live: https://numankhan4.github.io/lahore-card-discounts/
+Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no build step and no library.
 
 ## Workflow for any change
-1. Edit `index.html`. Page text stays in simple English.
-2. Run `python3 test.py` and look at `/tmp/app.png`.
+1. Make the change. Page text stays in simple English, short, and understandable to someone who has never seen the app.
+2. Run `python3 check.py && python3 test.py`, then look at `/tmp/app-1.png` to `/tmp/app-5.png`.
 3. Commit, push to `main`, then confirm the live page shows the change.
 
 ## Files
-- `index.html`: the whole app (styles, data, script, built-in font). Load nothing from other websites.
-- `icon.png`: iPhone Home Screen icon. `test.py`: phone-size browser test.
+- `index.html`: the shell. `css/app.css`: all styles.
+- `js/app.js` switches pages and loads each page's file only when opened. `js/core.js`: data loading, saving on the phone, shared helpers. Pages: `js/eat.js` (Eat out), `js/better.js` (Better card), `js/cards.js` (My cards).
+- `sw.js`: opens the app without internet. Online it always asks for the newest file first, so no version number needs changing.
+- `check.py`: data check. `test.py`: phone-size browser test.
+- Load nothing from other websites.
+
+## Why it stays fast
+Each card's offers are a separate file, and the app downloads only the files of the cards the person ticked. The Better card page alone downloads the rest. The list is drawn 30 places at a time. Keep both habits when adding features.
+
+## Data
+- `data/cards.json`, one card per line: id, bank, name, short (button text), tag (under the percent), fee (Rs a year before tax, 0 = free), feeNote, waiver, needs (what the bank asks for), extra, note.
+- `data/offers/<card id>.json`: `source`, optional `end` for the whole list, `offers`: place name -> [percent, days, cap, note, end date]. Days are a string, 1 = Monday to 7 = Sunday. Cap 0 = no maximum listed. Offers past their end date hide themselves.
+- `data/places.json`, one place per line: name, food, area, address, rating, reviews, dishes, note, branches, branchSource, branchNote, menu. Place names must match the offers files exactly.
+
+## Add a card
+1. Add one line to `data/cards.json`.
+2. Add `data/offers/<card id>.json`.
+3. Add places that are new to `data/places.json` (rating and address from Google Maps).
+No code change is needed. Use a list for that exact card: bank-wide lists often name only the best card per place, which leaves lower cards incomplete.
 
 ## Cards (exact tier matters)
-- A: Bank Alfalah Premier Visa Signature **Debit** (not Infinite, not Platinum)
-- B: Bank of Punjab Mastercard **World Credit**
-- S: Standard Chartered Mastercard **Platinum Credit** (the World card gets more; never use its rates)
+- Alfalah is Premier Visa Signature **Debit** (not Infinite, not Platinum).
+- BOP is Mastercard **World Credit**.
+- Standard Chartered Mastercard **Platinum Credit** and **World Credit** are separate cards; never mix their rates.
+- Allied: Visa **Infinite Debit** and Visa **Platinum Credit**. HBL: Visa **Infinite Credit**.
 
-## Data in index.html
-Days are a string, 1 = Monday to 7 = Sunday; `X` = every day. Cap 0 = no maximum listed. Rating 0 = none found.
-- `rows`: every place: name, Alfalah %, days, cap, area, address, food type, Google rating, review count, dishes liked in reviews, note. Alfalah % is 0 when only another card has an offer.
-- `BOP`: name -> [%, days, cap, note]. `BEND`: name -> end date.
-- `SC`: name -> [%, days, cap, note, own end date]. `SEND`: end date of the whole SC list.
-- `BR`: branches of chains: source, then [area, branch, address, rating, card detail]. `WHY`: what is known about which branches take part.
-- `P`: menu prices with their source.
-Names must match exactly across these. The page logs "no row" if not, and `test.py` fails. Offers past their end date hide themselves.
+## Better card page
+Estimate only: usual saving per meal with the chosen bill, times meals a month, minus the yearly fee. The method is in `js/better.js` and explained on the page. Only cards that save more are suggested; the rest are folded away. Never present it as financial advice, and keep the bank's requirement visible beside every card.
 
 ## Sources
-- Alfalah: https://konsacard.pk/banks/bank-alfalah/bank-alfalah-premier-visa-signature-debit-card/ (the bank's debit-card list names only the best card per place, so use this card page)
+- Alfalah: https://konsacard.pk/banks/bank-alfalah/bank-alfalah-premier-visa-signature-debit-card/
 - BOP: https://konsacard.pk/banks/bank-of-punjab/credit-card-discounts/ ; keep a place only where the World card is named. End dates and a second check: https://kaunsacardpk.com/bank/bop/lahore
-- SC: https://www.oraan.com/blog/bank-discounts/scb/mastercard-platinum-credit ; second check: https://cardwise.pk/banks/standard-chartered/sc-mastercard-platinum-credit-card
+- SC Platinum: https://www.oraan.com/blog/bank-discounts/scb/mastercard-platinum-credit ; second check: https://cardwise.pk/banks/standard-chartered/sc-mastercard-platinum-credit-card
+- SC World: https://www.oraan.com/blog/bank-discounts/scb/mastercard-world-credit
+- Allied: https://konsacard.pk/banks/allied-bank/debit-card-discounts/ and https://konsacard.pk/banks/allied-bank/credit-card-discounts/
+- HBL: https://konsacard.pk/banks/habib-bank-limited/credit-card-discounts/
+- Fees and requirements (change each January and July): https://konsacard.pk/card-fees/credit-cards/ and each bank's page on konsacard.pk
 - Branches: https://konsacard.pk/restaurants/<name>/ , otherwise Google Maps. Cross-check for one place: https://takhfif.app/place/<name>
 
 ## Rules
-- Never invent a discount, day, cap, branch or rating. If two lists disagree, keep the better supported one and say so in the note.
+- Never invent a discount, day, cap, branch, fee or rating. If two lists disagree, keep the better supported one and say so in the note.
 - A city listing does not prove that every branch takes part. Say "ask the branch first" unless a source names the branch.
 - A page that fails to load, or shows only part of its list, is not evidence that an offer ended. Keep the old data.
 - This repo is public: no names, emails, card numbers or account details in any file or commit.
-- Update the source dates in the footer when data is refreshed.
+- Update the source dates in `js/cards.js` when data is refreshed.
 
 ## Known doubts (December 2026)
 - Cafe Zouk: lists disagree on the BOP day (Tuesday or Sunday).
 - Dumpukht and Bukhara: another list gives Alfalah 45%, max Rs 5,000.
 - Burger O'Clock: BOP 40% ended 14 December; another list gives a Rs 2,500 maximum for Alfalah.
-- Ten SC places have no Google Maps match, so they have no address.
+- HBL Visa Infinite Credit is missing from one fee list. Allied Platinum Credit's requirement is not published.
+- Some places have no Google Maps match, so they have no address.

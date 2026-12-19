@@ -1,0 +1,9 @@
+[
+{"id":"alfalah-premier-visa-signature-debit","bank":"Bank Alfalah","name":"Premier Visa Signature Debit","short":"Alfalah","tag":"Alfalah","fee":0,"feeNote":"Free while you keep Premier status. If not, Rs 5,750 every three months plus tax.","needs":"Rs 3,000,000 (30 lakh) in the bank"},
+{"id":"allied-visa-infinite-debit","bank":"Allied Bank","name":"Visa Infinite Debit","short":"Allied Infinite","tag":"Allied","fee":0,"needs":"Rs 5,000,000 (50 lakh) in the bank"},
+{"id":"allied-visa-platinum-credit","bank":"Allied Bank","name":"Visa Platinum Credit","short":"Allied Platinum","tag":"Allied","fee":7000,"waiver":"Fee returned if you spend Rs 50,000 within 3 months.","needs":"Not published, so ask the bank"},
+{"id":"bop-mastercard-world-credit","bank":"Bank of Punjab","name":"Mastercard World Credit","short":"BOP World","tag":"BOP","fee":25000,"waiver":"No fee if you spend Rs 2,000,000 (20 lakh) in 12 months. First year: Rs 500,000 in 3 months.","needs":"Salary from Rs 20,000 a month"},
+{"id":"hbl-visa-infinite-credit","bank":"HBL","name":"Visa Infinite Credit","short":"HBL Infinite","tag":"HBL","fee":22000,"needs":"Salary from Rs 400,000 a month","note":"One fee list leaves this card out. Ask HBL if it is open to new customers."},
+{"id":"sc-mastercard-platinum-credit","bank":"Standard Chartered","name":"Mastercard Platinum Credit","short":"SC Platinum","tag":"SC","fee":20000,"waiver":"First year fee returned if you spend Rs 200,000 within 3 months.","needs":"Salary from Rs 300,000 a month","extra":"Airport lounge access, 6 visits a year on one list"},
+{"id":"sc-mastercard-world-credit","bank":"Standard Chartered","name":"Mastercard World Credit","short":"SC World","tag":"SC","fee":26000,"waiver":"First year fee returned if you spend Rs 300,000 within 3 months.","needs":"Salary from Rs 500,000 a month","extra":"Airport lounge access, 12 visits a year"}
+]

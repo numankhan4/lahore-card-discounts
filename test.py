@@ -1,27 +1,60 @@
-"""Run before every push: python3 test.py  (needs: pip install playwright; playwright install chromium)"""
-import asyncio, pathlib
+"""Phone-size browser test. Run before every push: python3 check.py && python3 test.py
+Needs: pip install playwright; playwright install chromium"""
+import asyncio, functools, http.server, pathlib, threading
 from playwright.async_api import async_playwright
-URL = pathlib.Path(__file__).with_name('index.html').resolve().as_uri()
+ROOT = pathlib.Path(__file__).parent
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://localhost:{srv.server_port}/'
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); c = await b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Asia/Karachi')
-        g = await c.new_page(); errors = []
-        g.on('pageerror', lambda e: errors.append(str(e)))
-        g.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'no row' in m.text else None)
-        await g.goto(URL, wait_until='domcontentloaded')
-        for card in ['', 'A', 'B', 'S']:
+        b = await p.chromium.launch(); errors = []
+        async def phone(**k):
+            c = await b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Asia/Karachi', **k); g = await c.new_page()
+            g.on('pageerror', lambda e: errors.append(str(e))); g.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+            return c, g
+        wide = lambda g: g.evaluate('document.documentElement.scrollWidth')
+        c, g = await phone(); asked = []
+        g.on('request', lambda r: asked.append(r.url) if 'offers/' in r.url else None)
+        # first visit: choose cards
+        await g.goto(URL); await g.wait_for_selector('#go'); assert await g.is_disabled('#go'); await g.screenshot(path='/tmp/app-1.png')
+        own = ['alfalah-premier-visa-signature-debit', 'bop-mastercard-world-credit', 'sc-mastercard-platinum-credit']
+        for i in own: await g.check(f'[value="{i}"]')
+        await g.click('#go'); await g.wait_for_selector('#list li')
+        assert len(asked) == len(own), asked  # only the person's own cards are downloaded
+        for card in ['', *own]:
             await g.click(f'[data-c="{card}"]'); n = []
-            for day in ['', *'1234567']:
-                await g.click(f'[data-d="{day}"]'); n.append(await g.inner_text('#n'))
-            print(card or 'All cards', n)
-        await g.click('[data-c=""]'); await g.click('[data-d=""]')
-        total = await g.locator('h2 [data-n]').count(); assert total > 50, total
+            for day in ['', *'1234567']: await g.click(f'[data-d="{day}"]'); n.append(await g.inner_text('#n'))
+            print(card or 'All my cards', n)
+        # long list loads while scrolling; every place opens
+        await g.click('[data-c=""]'); await g.click('[data-d=""]'); total = int((await g.inner_text('#n')).split()[0])
+        for _ in range(40):
+            if await g.locator('#list li').count() >= total: break
+            await g.evaluate('scrollTo(0,document.body.scrollHeight)'); await g.wait_for_timeout(60)
+        assert await g.locator('#list li').count() == total
         for i in range(total):
             await g.locator('h2 [data-n]').nth(i).evaluate('x=>x.click()')
-            text = await g.inner_text('#pb'); assert 'undefined' not in text and 'NaN' not in text, text[:200]
-            await g.click('#shut')
-        await g.fill('#bill', '15000'); assert 'Save Rs' in await g.inner_text('#list')
-        assert await g.evaluate('document.documentElement.scrollWidth') <= 390
-        await g.screenshot(path='/tmp/app.png'); assert not errors, errors
-        print('OK', total, 'places'); await b.close()
+            t = await g.inner_text('#pb'); assert 'undefined' not in t and 'NaN' not in t, t[:200]; await g.click('#shut')
+        # bill, filters, search, saved
+        await g.evaluate('scrollTo(0,0)'); await g.fill('#bill', '15000'); assert 'Save Rs' in await g.inner_text('#list'); await g.screenshot(path='/tmp/app-2.png')
+        await g.click('#more'); await g.select_option('#area', 'Johar Town'); await g.click('#done'); print('Johar Town', await g.inner_text('#n')); await g.click('#clear')
+        await g.fill('#q', 'packages mall'); await g.wait_for_selector('[data-u="q"]'); print('Packages Mall', await g.inner_text('#n')); await g.click('#clear')
+        await g.locator('[data-s]').first.click(); await g.click('#fav'); assert await g.inner_text('#n') == '1 place'; await g.click('#fav')
+        assert await wide(g) <= 390
+        # better card
+        await g.click('nav [href="#better"]'); await g.wait_for_selector('.opt', state='attached'); t = await g.inner_text('#better'); assert 'undefined' not in t and 'NaN' not in t
+        assert await wide(g) <= 390; print(await g.locator('.opt').count(), 'cards to compare'); await g.screenshot(path='/tmp/app-3.png', full_page=True); await g.click(f'[data-k="from"][data-v="{own[2]}"]'); await g.screenshot(path='/tmp/app-5.png', full_page=True)
+        for i in own: await g.click(f'[data-k="from"][data-v="{i}"]'); print(i, await g.locator('#better>.opt .why').all_inner_texts(), await g.locator('.less .opt').count(), 'folded')
+        await g.click('nav [href="#cards"]'); await g.wait_for_selector('#share'); await g.screenshot(path='/tmp/app-4.png', full_page=True)
+        # opens again without internet
+        await g.goto(URL); await g.wait_for_selector('#list li'); await g.evaluate('navigator.serviceWorker.ready'); await g.goto(URL + '#better'); await g.reload(); await g.wait_for_selector('.opt', state='attached')
+        await g.goto(URL + '#eat'); await g.reload(); await g.wait_for_selector('#list li'); assert not errors, errors
+        await c.set_offline(True); await g.reload(); await g.wait_for_selector('#list li'); errors.clear()
+        # no card, and a date after the offers end
+        c, g = await phone(color_scheme='dark'); await g.goto(URL); await g.click('#skip'); await g.wait_for_selector('#list li'); await g.click('[data-d=""]'); print('Every card', await g.inner_text('#n')); await g.click('nav [href="#better"]'); await g.wait_for_selector('#pick')
+        c, g = await phone(); await g.clock.set_fixed_time('2027-06-30T12:00:00+05:00'); await g.goto(URL); await g.check(f'[value="{own[2]}"]'); await g.click('#go'); await g.wait_for_selector('#none:not([hidden])'); print('After the end date:', await g.inner_text('#none'))
+        assert not errors, errors
+        print('OK'); await b.close()
 asyncio.run(main())
