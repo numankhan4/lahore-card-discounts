@@ -48,6 +48,7 @@ h2{margin:0;font-size:20px;line-height:1.2;font-weight:700}
 .br{list-style:none;margin:0;padding:0}
 .br li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line)}
 .br a{color:var(--link);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.days [data-d="1234567"]{grid-column:1/-1}
 .br small{display:block;font-size:15px;color:var(--mute)}.br .cdx{color:var(--ink)}
 .sv{font-weight:700;font-size:17px}
 h2 button{all:unset;cursor:pointer;font:inherit}

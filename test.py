@@ -28,6 +28,12 @@ async def main():
             await g.click(f'[data-c="{card}"]'); n = []
             for day in ['', *'1234567']: await g.click(f'[data-d="{day}"]'); n.append(await g.inner_text('#n'))
             print(card or 'All my cards', n)
+        # every day: the same as counting the data, and a day button switches it off
+        import json
+        days = {i: {n for n, o in json.loads((ROOT / f'data/offers/{i}.json').read_text())['offers'].items() if o[1] == '1234567'} for i in own}
+        await g.click('[data-c=""]'); await g.click('[data-d="1234567"]'); assert await g.inner_text('#n') == f'{len(set.union(*days.values()))} places, every day', await g.inner_text('#n')
+        assert await g.locator('#list li').count() == await g.locator('#list li:has-text("Every day")').count(); assert await wide(g) <= 390; print(await g.inner_text('#n')); await g.evaluate('scrollTo(0,0)'); await g.screenshot(path='/tmp/app-9.png')
+        await g.click('[data-d="6"]'); assert await g.get_attribute('[data-d="1234567"]', 'aria-pressed') == 'false'
         # long list loads while scrolling; every place opens
         await g.click('[data-c=""]'); await g.click('[data-d=""]'); total = int((await g.inner_text('#n')).split()[0])
         for _ in range(40):

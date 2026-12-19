@@ -28,6 +28,7 @@ const limit = o => o.cap ? 'up to ' + rs(o.cap) : 'no maximum listed';
 const short = o => card(o.card).short;
 const branches = p => p.branches || [];
 const all = p => ids.map(id => offers(id).get(p.name)).filter(Boolean);
+// day is '' (all days), one day ('6'), or ALL: only offers that work on all seven days
 const live = (p, day) => all(p).filter(o => !o.over && (!day || o.days.includes(day))).sort(best(s.bill));
 const fit = p => live(p, s.day).filter(o => (!s.card || o.card === s.card) && o.off >= s.off);
 const ending = o => { const n = o.end ? daysLeft(o.end) : 99; return n > 14 ? '' : n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : 'Ends ' + date(o.end) };
@@ -94,7 +95,7 @@ function draw() {
   drawn = 0; $('list').innerHTML = ''; more();
 
   const count = found.length + (found.length === 1 ? ' place' : ' places');
-  $('n').textContent = count + (s.day ? ', ' + DAY[s.day] : '');
+  $('n').textContent = count + (s.day === ALL ? ', every day' : s.day ? ', ' + DAY[s.day] : '');
   $('done').textContent = 'Show ' + count;
   const tags = [[s.off, 'off', s.off + '% or more'], [s.area, 'area', s.area], [s.type, 'type', s.type], [+s.rate, 'rate', 'Rated ' + s.rate + '+'], [s.q, 'q', `“${s.q}”`]].filter(x => x[0]);
   const nf = tags.filter(x => x[1] !== 'q').length;
@@ -158,7 +159,7 @@ function click(e) {
 
 function setup() {
   const btn = (k, v, t) => `<button type="button" data-${k}="${v}">${t}</button>`;
-  $('days').innerHTML = btn('d', '', 'All') + [...ALL].map(d => btn('d', d, DAY[d] + (d === today ? '<small>Today</small>' : ''))).join('');
+  $('days').innerHTML = btn('d', '', 'All') + [...ALL].map(d => btn('d', d, DAY[d] + (d === today ? '<small>Today</small>' : ''))).join('') + btn('d', ALL, 'Only discounts that work every day');
   $('off').innerHTML = [0, 20, 25, 30, 40, 50].map(v => btn('o', v, v ? v + '%' + (v < 50 ? '+' : '') : 'Any')).join('');
   const fill = (id, first, values) => $(id).innerHTML = `<option value="">${first}</option>` + [...new Set(values)].filter(Boolean).sort((a, b) => (a === 'Other areas') - (b === 'Other areas') || a.localeCompare(b)).map(v => `<option>${esc(v)}</option>`).join('');
   fill('area', 'All areas', places.flatMap(p => [p.area, ...branches(p).map(b => b.area)]));

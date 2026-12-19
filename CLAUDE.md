@@ -5,7 +5,7 @@ Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no bu
 
 ## Workflow for any change
 1. Make the change. Page text stays in simple English, short, and understandable to someone who has never seen the app.
-2. Run `python3 check.py && python3 test.py`, then look at `/tmp/app-1.png` to `/tmp/app-8.png`.
+2. Run `python3 check.py && python3 test.py`, then look at `/tmp/app-1.png` to `/tmp/app-9.png`.
 3. Commit, push to `main`, then confirm the live page shows the change.
 
 ## Files
