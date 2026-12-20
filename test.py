@@ -96,12 +96,12 @@ async def main():
         await g.locator('h2 [data-n]').first.click(); await g.click('#shut'); await g.click('nav [href="#cards"]'); await g.wait_for_selector('#count-me'); await g.wait_for_timeout(200)
         assert [x.get('name', x['url']) for x in sent] == ['/cards', 'First setup done', '/eat', 'Place opened', '/cards'], sent
         assert len({x['id'] for x in sent}) == 1; all_sent = json.dumps(sent); assert not any(x in all_sent for x in ('98765', 'sushi', 'bop', 'BOP')), all_sent
-        await g.uncheck('#count-me'); n = len(sent); await g.click('nav [href="#eat"]'); await g.wait_for_selector('#list li'); await g.wait_for_timeout(200); assert len(sent) == n, 'switched off but still sent'
+        await g.locator('#count-me').scroll_into_view_if_needed(); await g.click('details.plain summary'); await g.screenshot(path='/tmp/app-10.png'); await g.uncheck('#count-me'); n = len(sent); await g.click('nav [href="#eat"]'); await g.wait_for_selector('#list li'); await g.wait_for_timeout(200); assert len(sent) == n, 'switched off but still sent'
         assert await g.evaluate("JSON.parse(localStorage['lahore-cards']).length") == 1; print('counting OK')
         # no card, and a date after the offers end
         c, g = await phone(color_scheme='dark'); await g.goto(URL); await g.click('#skip'); await g.wait_for_selector('#list li'); await g.click('[data-d=""]'); print('Every card', await g.inner_text('#n')); await g.click('nav [href="#better"]'); await g.wait_for_selector('#pick'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#pick2')
         # perks of every card
-        c, g = await phone(); await g.goto(URL); [await x.check() for x in await g.locator('#mine input').all()]; await g.click('#go'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#plan li')
+        c, g = await phone(); await g.goto(URL); await g.wait_for_selector('#go'); [await x.check() for x in await g.locator('#mine input').all()]; await g.click('#go'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#plan li')
         for x in await g.locator('#perks .cd button').all(): await x.click(); t = await g.inner_text('#perks'); assert 'undefined' not in t and 'NaN' not in t and 'null' not in t, t
         c, g = await phone(); await g.clock.set_fixed_time('2027-06-30T12:00:00+05:00'); await g.goto(URL); await g.check(f'[value="{own[2]}"]'); await g.click('#go'); await g.wait_for_selector('#none:not([hidden])'); print('After the end date:', await g.inner_text('#none'))
         assert not errors, errors
