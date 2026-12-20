@@ -76,6 +76,19 @@ async def main():
         await g.goto(URL); await g.wait_for_selector('#list li'); await g.evaluate('navigator.serviceWorker.ready'); await g.goto(URL + '#better'); await g.reload(); await g.wait_for_selector('.opt', state='attached')
         await g.goto(URL + '#eat'); await g.reload(); await g.wait_for_selector('#list li'); assert not errors, errors
         await c.set_offline(True); await g.reload(); await g.wait_for_selector('#list li'); errors.clear()
+        # counting visits: off while there is no id; with one, only the agreed facts leave the phone
+        src = (ROOT / 'js/track.js').read_text(); c, g = await phone(service_workers='block'); sent = []
+        import json, re
+        async def umami(r): sent.append(json.loads(r.request.post_data)['payload']); await r.fulfill(status=200, body='{}')
+        await g.route('**/api/send', umami)
+        body = re.sub(r"const SITE = '.*?'", "const SITE = 'test'", src).replace("location.hostname === 'numankhan4.github.io'", 'true')
+        await g.route('**/js/track.js', lambda r: r.fulfill(body=body, content_type='text/javascript'))
+        await g.goto(URL); await g.check(f'[value="{own[1]}"]'); await g.click('#go'); await g.wait_for_selector('#list li'); await g.fill('#bill', '98765'); await g.fill('#q', 'sushi'); await g.wait_for_timeout(200)
+        await g.locator('h2 [data-n]').first.click(); await g.click('#shut'); await g.click('nav [href="#cards"]'); await g.wait_for_selector('#count-me'); await g.wait_for_timeout(200)
+        assert [x.get('name', x['url']) for x in sent] == ['/cards', 'First setup done', '/eat', 'Place opened', '/cards'], sent
+        assert len({x['id'] for x in sent}) == 1; all_sent = json.dumps(sent); assert not any(x in all_sent for x in ('98765', 'sushi', 'bop', 'BOP')), all_sent
+        await g.uncheck('#count-me'); n = len(sent); await g.click('nav [href="#eat"]'); await g.wait_for_selector('#list li'); await g.wait_for_timeout(200); assert len(sent) == n, 'switched off but still sent'
+        assert await g.evaluate("JSON.parse(localStorage['lahore-cards']).length") == 1; print('counting OK')
         # no card, and a date after the offers end
         c, g = await phone(color_scheme='dark'); await g.goto(URL); await g.click('#skip'); await g.wait_for_selector('#list li'); await g.click('[data-d=""]'); print('Every card', await g.inner_text('#n')); await g.click('nav [href="#better"]'); await g.wait_for_selector('#pick'); await g.click('nav [href="#perks"]'); await g.wait_for_selector('#pick2')
         # perks of every card

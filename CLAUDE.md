@@ -13,7 +13,7 @@ Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no bu
 - `js/app.js` switches pages and loads each page's file only when opened. `js/core.js`: data loading, saving on the phone, shared helpers. Pages: `js/eat.js` (Eat out), `js/perks.js` (Perks), `js/better.js` (Better card), `js/cards.js` (My cards).
 - `sw.js`: opens the app without internet. Online it always asks for the newest file first, so no version number needs changing.
 - `check.py`: data check. `test.py`: phone-size browser test.
-- Load nothing from other websites.
+- Load nothing from other websites. The only thing sent out is the visit count (see Counting visits).
 
 ## Why it stays fast
 Each card's offers are a separate file, and the app downloads only the files of the cards the person ticked. The Better card page alone downloads the rest. The list is drawn 30 places at a time. Keep both habits when adding features.
@@ -43,6 +43,9 @@ The button in `js/eat.js` asks for the phone's location only after a tap, keeps 
 
 ## Perks page
 "Which card to use" ranks the person's own cards by what a year of their spending gives back: points at the published value, plus the yearly fee when the target is reached. Cards with no published point value are left out of the ranking. Keep the advice to pay the full bill and not to spend more to reach a target. Use the bank's own pages for these facts; if a page does not open in WebFetch (BOP, HBL), use the cloud browser. Check every perks file again in January and July together with the fees.
+
+## Counting visits
+`js/track.js` sends page visits and button taps to Umami Cloud. It is off while `SITE` is empty and never runs on localhost. The numbers are only in the owner's Umami login: never build an admin page in this app, because every file here is public, and never put a password or API key in the repo. The Website ID is public by design. Never send cards, bill, spending, search words or location, and keep the text under "Counting visits" in `js/cards.js` true.
 
 ## Better card page
 Estimate only: usual saving per meal with the chosen bill, times meals a month, minus the yearly fee. The method is in `js/better.js` and explained on the page. Only cards that save more are suggested; the rest are folded away. Never present it as financial advice, and keep the bank's requirement visible beside every card.

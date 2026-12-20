@@ -1,5 +1,6 @@
 // Starts the app and switches between its pages. Each page is its own file, loaded when first opened.
 import { $, loadBase, loadOffers, mine } from './core.js';
+import { visit } from './track.js';
 
 const pages = {
   eat: { el: 'eat', title: 'Where to eat today?', load: () => import('./eat.js') },
@@ -22,6 +23,7 @@ async function open() {
   $('lead').textContent = p.lead || '';
   $('lead').hidden = !p.lead;
   scrollTo(0, 0);
+  visit(key);
   try {
     if (key === 'eat') await Promise.all(mine.active().map(loadOffers));
     const m = await p.load();
