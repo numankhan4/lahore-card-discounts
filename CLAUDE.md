@@ -1,6 +1,6 @@
 # Perkistan
 
-Phone-first web app for choosing where to spend by bank-card discount. Named "Lahore card discounts" until 20 December 2026; the repo and address still use the old name. The data covers restaurants in Lahore only, so page text must not promise other cities or shops yet. Live: https://numankhan4.github.io/lahore-card-discounts/
+Phone-first web app for choosing where to spend by bank-card discount. Named "Lahore card discounts" (repo `lahore-card-discounts`) until 20 December 2026. The data covers restaurants in Lahore only, so page text must not promise other cities or shops yet. Live: https://numankhan4.github.io/perkistan/
 Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no build step and no library.
 
 ## Workflow for any change
