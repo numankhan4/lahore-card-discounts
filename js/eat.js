@@ -1,5 +1,5 @@
 // "Eat out": the list of places with the best of the person's own cards.
-import { $, ALL, DAY, best, card, date, daysLeft, esc, km, link, mem, mine, offers, places, rs, saving, today, when } from './core.js';
+import { $, ALL, CITY, DAY, best, card, date, daysLeft, esc, km, link, mem, mine, offers, places, rs, saving, today, when } from './core.js';
 
 const STEP = 30; // places drawn at a time, so a long list stays fast
 const start = () => ({ card: '', day: today, bill: 0, fav: false, off: 0, q: '', area: '', type: '', rate: '0', sort: 'off' });
@@ -7,7 +7,6 @@ let s = start(), fav = new Set(mem.get('lahore-saved', [])), found = [], drawn =
 
 // the phone's location: asked for only after a tap, kept in memory, never saved or sent anywhere
 let here = null, hereAt = 0;
-const CITY = [31.5, 74.33];
 const far = d => d < 1 ? Math.max(100, Math.round(d * 10) * 100) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d) + ' km';
 const dist = x => here && x.at ? km(here, x.at) : Infinity;
 const say = t => { $('geo').textContent = t; $('geo').hidden = !t };
@@ -17,12 +16,12 @@ function locate() {
   if (!here) say('Finding your location...');
   navigator.geolocation.getCurrentPosition(g => {
     here = [g.coords.latitude, g.coords.longitude]; hereAt = Date.now(); draw();
-    say(km(here, CITY) > 60 ? 'You seem to be outside Lahore, so distances are long.' : '');
+    say(km(here, CITY.at) > 60 ? `You seem to be outside ${CITY.name}, so distances are long.` : '');
   }, e => fail(e.code === 1 ? 'Location is off for this app. Allow it in your phone settings, or choose an area in Filters.' : 'Your location could not be found. Try again, or choose an area in Filters.'),
   { timeout: 15000, maximumAge: 60000 });
 }
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const map = (p, b) => maps((b ? [p.name, b.address, b.name, 'Lahore'] : [p.name, p.address, 'Lahore']).filter(Boolean).join(', '));
+const map = (p, b) => maps((b ? [p.name, b.address, b.name, CITY.name] : [p.name, p.address, CITY.name]).filter(Boolean).join(', '));
 const photos = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 const limit = o => o.cap ? 'up to ' + rs(o.cap) : 'no maximum listed';
 const short = o => card(o.card).short;
@@ -56,7 +55,7 @@ function where(p) {
   if (!b.length) return `<p class="mt">${esc(p.address || 'Location not confirmed')}</p>`;
   const show = shown(p), more = b.length - show.length;
   return `<p class="mt">${show.map(x => esc(x.name + ': ' + x.address)).join('<br>')}</p>` +
-    (more > 0 ? `<p><button type="button" class="ln" data-n="${esc(p.name)}" data-b="1">+ ${more} more branch${more > 1 ? 'es' : ''} in Lahore</button></p>` : '');
+    (more > 0 ? `<p><button type="button" class="ln" data-n="${esc(p.name)}" data-b="1">+ ${more} more branch${more > 1 ? 'es' : ''} in ${CITY.name}</button></p>` : '');
 }
 function row({ p, o, far: d }) {
   const n = esc(p.name), rest = fit(p).slice(1), end = ending(o), saved = fav.has(p.name);
@@ -113,15 +112,15 @@ function draw() {
 const line = o => `<p class="ofr${o.over ? ' gone' : ''}"><b>${esc(short(o))}: ${o.off}% off</b>, ${when(o.days)}<br>${o.cap ? `Saves up to ${rs(o.cap)}, reached at a bill of ${rs(o.cap / o.off * 100)}` : 'No maximum listed'}.${s.bill && !o.over ? ` On ${rs(s.bill)} you save <b>${rs(saving(o, s.bill))}</b>.` : ''}${o.end ? ' ' + (o.over ? 'Ended ' : 'Listed until ') + date(o.end) + (o.over ? ', may be renewed.' : '.') : ''}${o.note ? ' ' + esc(o.note) : ''}</p>`;
 function branchList(p) {
   const b = [...branches(p)].sort((x, y) => (y.area === s.area) - (x.area === s.area) || (dist(x) === dist(y) ? 0 : dist(x) - dist(y)));
-  if (!b.length) return `<h3 id="brh">Branches</h3><p style="margin:0">Only the address below was checked. ${link(maps(p.name + ' branches Lahore'), 'Search Google Maps')} for others.</p>`;
-  return `<h3 id="brh">${b.length} branches in Lahore</h3><p class="mt" style="margin:0 0 4px">${esc(p.branchNote || 'The card lists do not say which branches take part, so ask the branch first.')}</p><ul class="br">${b.map(x => `<li><div><b>${esc(x.name)}</b>${x.rating ? ` <span class="mt">★ ${x.rating.toFixed(1)}</span>` : ''}<small>${dist(x) < Infinity ? `<b>About ${far(dist(x))} away</b>, ` : ''}${esc(x.address)}</small>${x.cards ? `<small class="cdx">${esc(x.cards)}</small>` : ''}</div>${link(map(p, x), 'Map')}</li>`).join('')}</ul><p class="mt">Branches from ${esc(p.branchSource)}.</p>`;
+  if (!b.length) return `<h3 id="brh">Branches</h3><p style="margin:0">Only the address below was checked. ${link(maps(p.name + ' branches ' + CITY.name), 'Search Google Maps')} for others.</p>`;
+  return `<h3 id="brh">${b.length} branches in ${CITY.name}</h3><p class="mt" style="margin:0 0 4px">${esc(p.branchNote || 'The card lists do not say which branches take part, so ask the branch first.')}</p><ul class="br">${b.map(x => `<li><div><b>${esc(x.name)}</b>${x.rating ? ` <span class="mt">★ ${x.rating.toFixed(1)}</span>` : ''}<small>${dist(x) < Infinity ? `<b>About ${far(dist(x))} away</b>, ` : ''}${esc(x.address)}</small>${x.cards ? `<small class="cdx">${esc(x.cards)}</small>` : ''}</div>${link(map(p, x), 'Map')}</li>`).join('')}</ul><p class="mt">Branches from ${esc(p.branchSource)}.</p>`;
 }
 function show(name, jump) {
-  const p = places.find(x => x.name === name), at = name + ' Lahore', saved = fav.has(name);
+  const p = places.find(x => x.name === name), at = name + ' ' + CITY.name, saved = fav.has(name);
   const o = fit(p)[0] || live(p)[0] || all(p)[0], pay = x => x - saving(o, x);
   $('pn').textContent = name;
   $('ps').textContent = (p.rating ? `Rated ${p.rating.toFixed(1)}, ` : '') + p.food;
-  const msg = `${name}, Lahore\n${o.off}% off with ${card(o.card).bank} ${card(o.card).name} (${when(o.days)}, ${limit(o)})\n${map(p)}`;
+  const msg = `${name}, ${CITY.name}\n${o.off}% off with ${card(o.card).bank} ${card(o.card).name} (${when(o.days)}, ${limit(o)})\n${map(p)}`;
   $('pb').innerHTML = `<h3>Best card by day</h3><div class="wk">${[...ALL].map(d => { const x = live(p, d)[0]; return `<div class="${d === s.day ? 'now' : x ? '' : 'no'}">${DAY[d]}${x ? `<b>${x.off}%</b>${esc(card(x.card).tag)}` : '<b>None</b>'}</div>` }).join('')}</div>`
     + all(p).sort((a, b) => a.over - b.over || best(s.bill)(a, b)).map(line).join('')
     + branchList(p)

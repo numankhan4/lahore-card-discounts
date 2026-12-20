@@ -1,6 +1,6 @@
-# Lahore card discounts
+# Perkistan
 
-Phone-first web app for choosing a Lahore restaurant by bank-card discount. Live: https://numankhan4.github.io/lahore-card-discounts/
+Phone-first web app for choosing where to spend by bank-card discount. Named "Lahore card discounts" until 20 December 2026; the repo and address still use the old name. The data covers restaurants in Lahore only, so page text must not promise other cities or shops yet. Live: https://numankhan4.github.io/lahore-card-discounts/
 Pushing to `main` deploys through GitHub Pages in 1 to 2 minutes. There is no build step and no library.
 
 ## Workflow for any change
@@ -24,6 +24,8 @@ Each card's offers are a separate file, and the app downloads only the files of 
 - `data/places.json`, one place per line: name, food, area, address, rating, reviews, dishes, note, branches, branchSource, branchNote, menu, at. `at` is [latitude, longitude] from Google Maps, to the building or block; for a chain it sits on each branch instead. A place without it goes to the end of "Near me". Place names must match the offers files exactly.
 
 - `data/perks/<card id>.json`: `sources`; `points` (null if none): name, rs (rupees spent for one point), value (rupees one point is worth, null if the bank does not publish it), expiry, earns, note; `feeSpend` (12-month spend that removes the fee) or `feePoints` (points that remove it); `apr`; `use` (ways to use points, `worth` in rupees each); `lounge`; `todo` (benefits to set up; never change an `id`, because ticks are saved by it); `careful`.
+
+The name and city live in `js/core.js` (`APP`, `CITY`), and the name also in `index.html` and `manifest.webmanifest`. The saved keys on people's phones start with `lahore-`: never rename them, or everyone loses their cards and saved places.
 
 ## Add a card
 1. Add one line to `data/cards.json`.

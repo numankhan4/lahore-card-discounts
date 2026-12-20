@@ -1,5 +1,5 @@
 // "My cards": choose the cards you have. Also sharing and the source notes.
-import { $, cards, esc, mem, mine, rs } from './core.js';
+import { $, APP, CITY, cards, esc, mem, mine, rs } from './core.js';
 import { isOff, ready, setOff } from './track.js';
 
 const fee = c => c.fee ? rs(c.fee) + ' a year' : 'No yearly fee';
@@ -15,7 +15,7 @@ ${ready ? `<h2>Counting visits</h2><p>The app counts visits, the pages and place
 <p>Yearly fees and card rules: the same lists, for July to December 2026, before tax. Confirm them with the bank.</p>
 <p>Places, ratings and liked dishes: Google Maps reviews, December 2026. Branches: KonsaCard, Disco.pk or Google Maps. Menu prices: MenuPak, Foodies Pakistan and foodpanda.</p>
 <p>Distances are straight lines to the building or block, so the road is longer. Your location stays on your phone.</p>
-<p>This app does not belong to any bank, and it never asks for a card number.</p>`);
+<p>${APP} does not belong to any bank, and it never asks for a card number.</p>`);
   const ticked = () => [...$('mine').querySelectorAll('input[value]:checked')].map(i => i.value);
   if (first) $('go').disabled = true;
   // first visit waits for the button; later every tick is saved at once
@@ -23,8 +23,8 @@ ${ready ? `<h2>Counting visits</h2><p>The app counts visits, the pages and place
   const leave = ids => { mine.save(ids); location.hash === '#eat' ? dispatchEvent(new Event('hashchange')) : location.hash = '#eat' };
   if (first) { $('go').onclick = () => leave(ticked()); $('skip').onclick = () => leave([]) }
   else $('share').onclick = async () => {
-    const url = location.origin + location.pathname, text = 'See which bank card gives the best discount at Lahore restaurants:';
-    if (navigator.share) { try { await navigator.share({ title: 'Lahore card discounts', text, url }) } catch {} }
+    const url = location.origin + location.pathname, text = `${APP} shows which of your bank cards gives the best discount at ${CITY.name} restaurants:`;
+    if (navigator.share) { try { await navigator.share({ title: APP, text, url }) } catch {} }
     else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
   };
 }

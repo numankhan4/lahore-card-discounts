@@ -1,5 +1,8 @@
 // Shared data and helpers. Nothing here knows about a particular bank or card.
 export const $ = id => document.getElementById(id);
+// the app's name, and the one city its data covers today
+export const APP = 'Perkistan';
+export const CITY = { name: 'Lahore', at: [31.5, 74.33] };
 export const ALL = '1234567';
 export const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

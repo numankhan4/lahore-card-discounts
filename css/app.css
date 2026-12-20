@@ -152,4 +152,5 @@ details.less summary::-webkit-details-marker{display:none}
 .use span{display:block;font-weight:700;margin-top:4px}.use p{margin:3px 0 0}
 .todo li{border-bottom:1px solid var(--line)}.todo label{border:0;align-items:start;font-weight:700}.todo small{color:var(--ink)!important;margin-top:3px}
 .todo a{display:inline-flex;align-items:center;min-height:44px;margin-top:-6px}
+.brand{margin:0 0 2px;font-weight:700;font-size:17px;color:var(--tag)}.brand span{color:#fff;font-weight:500;opacity:.85;margin-left:4px}
 #sent{height:1px}

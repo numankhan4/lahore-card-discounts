@@ -1,5 +1,5 @@
 // "Better card": compares one of your cards with the cards you do not have.
-import { $, ALL, card, cards, esc, loadOffers, mem, mine, offers, rs, saving } from './core.js';
+import { $, CITY, ALL, card, cards, esc, loadOffers, mem, mine, offers, rs, saving } from './core.js';
 
 let s = { from: '', extra: 10000, meals: 4, bill: 10000 };
 const fee = c => c.fee ? rs(c.fee) : 'Free';
@@ -19,7 +19,7 @@ function option(c, mineNow, covered) {
 ${mineNow.some(m => m.bank === c.bank) ? `<p class="mt">You already have a ${esc(c.bank)} card.</p>` : ''}
 <p class="why">${gain > 500 ? `Could save you about ${rs(round(gain))} more a year than ${esc(from.short)}.` : gain < -500 ? `Saves about ${rs(round(-gain))} less a year than ${esc(from.short)}.` : `Saves about the same as ${esc(from.short)}.`}${extra ? ` Adds ${extra} place${extra > 1 ? 's' : ''} your cards do not cover.` : ''}</p>
 <table class="cmp"><thead><tr><th></th><th scope="col">Now: ${esc(from.short)}</th><th scope="col">${esc(c.short)}</th></tr></thead><tbody>
-${tr('Places in Lahore', a.n, b.n, b.n - a.n)}
+${tr('Places in ' + CITY.name, a.n, b.n, b.n - a.n)}
 ${tr('Places with a discount every day', a.daily, b.daily, b.daily - a.daily)}
 ${tr(`Usual saving on ${rs(s.bill)}`, rs(round(a.each)), rs(round(b.each)), round(b.each) - round(a.each))}
 ${tr('Yearly fee', fee(from), fee(c), from.fee - c.fee)}
