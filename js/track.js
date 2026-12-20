@@ -2,13 +2,13 @@
 // Never send: cards, bill, monthly spending, search words, location or names. If that changes, change the text in js/cards.js too.
 import { mem } from './core.js';
 
-const SITE = ''; // Website ID from Umami. It is public by design, not a password.
+const SITE = 'ee643d1b-bbb3-41ce-8176-71051f04cc7b'; // Website ID from Umami. It is public by design, not a password.
 const TO = 'https://gateway.umami.is/api/send';
 export const ready = !!SITE && location.hostname === 'numankhan4.github.io';
 export const isOff = () => mem.get('lahore-nocount', false) || navigator.doNotTrack === '1' || !!navigator.globalPrivacyControl;
 export const setOff = v => mem.set('lahore-nocount', v);
 
-let page = '/', from = document.referrer;
+let page = '/', from = document.referrer, session = '', stop = false;
 // a random number for this phone, so a person who comes back counts as one visitor
 function visitor() {
   let id = mem.get('lahore-visitor', '');
@@ -16,9 +16,12 @@ function visitor() {
   return id;
 }
 function send(more) {
-  if (!ready || isOff()) return;
+  if (!ready || stop || isOff()) return;
   const payload = { website: SITE, hostname: location.hostname, url: page, referrer: from, title: document.title, language: navigator.language, screen: `${screen.width}x${screen.height}`, id: visitor(), ...more };
-  fetch(TO, { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload }) }).catch(() => {});
+  // the same headers as Umami's own script; it answers with a session value to send back next time
+  const headers = { 'Content-Type': 'application/json', 'x-umami-website-id': SITE, 'x-umami-hostname': location.hostname, ...(session && { 'x-umami-cache': session }) };
+  fetch(TO, { method: 'POST', keepalive: true, credentials: 'omit', headers, body: JSON.stringify({ type: 'event', payload }) })
+    .then(r => r.json()).then(x => { session = x.cache || session; stop = !!x.disabled }).catch(() => {});
 }
 export function visit(key) { page = '/' + key; send(); from = '' }
 export const used = (name, data) => send({ name, ...(data && { data }) });
