@@ -71,7 +71,16 @@ async def main():
         await g.click('nav [href="#better"]'); await g.wait_for_selector('.opt', state='attached'); t = await g.inner_text('#better'); assert 'undefined' not in t and 'NaN' not in t
         assert await wide(g) <= 390; print(await g.locator('.opt').count(), 'cards to compare'); await g.screenshot(path='/tmp/app-3.png', full_page=True); await g.click(f'[data-k="from"][data-v="{own[2]}"]'); await g.screenshot(path='/tmp/app-5.png', full_page=True)
         for i in own: await g.click(f'[data-k="from"][data-v="{i}"]'); print(i, await g.locator('#better>.opt .why').all_inner_texts(), await g.locator('.less .opt').count(), 'folded')
-        await g.click('nav [href="#cards"]'); await g.wait_for_selector('#share'); await g.screenshot(path='/tmp/app-4.png', full_page=True)
+        await g.click('nav [href="#cards"]'); await g.wait_for_selector('#share'); await g.screenshot(path='/tmp/app-4.png')
+        # a new card, then straight to its discounts
+        box = await g.locator('#see').bounding_box(); menu = await g.locator('nav').bounding_box(); assert box['y'] + box['height'] <= menu['y'] and box['y'] > 0, 'button hidden by the menu'
+        await g.check('[value="hbl-visa-infinite-credit"]'); await g.click('#see'); await g.wait_for_selector('#list li'); assert await g.locator('[data-c="hbl-visa-infinite-credit"]').count() == 1 and await g.evaluate('scrollY') == 0
+        await g.click('nav [href="#cards"]'); await g.wait_for_selector('#see')
+        for x in await g.locator('#mine .own input').all():
+            if await x.is_checked(): await x.uncheck()
+        assert await g.inner_text('#see') == 'Show every card'
+        for i in own: await g.check(f'[value="{i}"]')
+        assert await g.inner_text('#see') == 'Show my discounts'
         # opens again without internet
         await g.goto(URL); await g.wait_for_selector('#list li'); await g.evaluate('navigator.serviceWorker.ready'); await g.goto(URL + '#better'); await g.reload(); await g.wait_for_selector('.opt', state='attached')
         await g.goto(URL + '#eat'); await g.reload(); await g.wait_for_selector('#list li'); assert not errors, errors

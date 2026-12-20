@@ -137,6 +137,7 @@ details.less{border-top:1px solid var(--line);margin-top:8px}
 details.less summary{min-height:52px;display:flex;align-items:center;color:var(--link);font-weight:600;text-decoration:underline;cursor:pointer;list-style:none}
 details.less summary::-webkit-details-marker{display:none}
 .dock{position:sticky;bottom:0;margin-inline:-16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.dock.up{bottom:calc(63px + env(safe-area-inset-bottom));padding-bottom:10px}
 .dock .big{margin:0}.dock p{text-align:center;margin:4px 0 0}
 .ask{font-size:17px;margin-bottom:8px}.ask input{border-color:var(--edge);height:52px;font-size:20px;font-weight:700}
 #perks a{color:var(--link);font-weight:600;white-space:nowrap}

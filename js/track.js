@@ -36,6 +36,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'near') used('Near me');
   else if (b.id === 'more') used('Filters opened');
   else if (b.id === 'share') used('App shared');
+  else if (b.id === 'see') used('Show discounts after cards');
   else if (b.id === 'go' || b.id === 'skip') used('First setup done');
   else if (url.startsWith('https://www.google.com/maps')) used('Map opened');
   else if (url.startsWith('https://wa.me/')) used('Place shared');
