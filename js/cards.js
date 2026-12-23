@@ -15,7 +15,7 @@ ${ready ? `<h2>Help improve ${APP}</h2><ul class="own"><li><label><span>Share ho
 <h2>Where this comes from</h2>
 <p>Discounts: KonsaCard, KaunsaCard and Oraan, December 2026. Offers change and may not apply at every branch. Where a list gives no day, the offer is shown as every day.</p>
 <p>Yearly fees and card rules: the same lists, for July to December 2026, before tax. Confirm them with the bank.</p>
-<p>Places, ratings and liked dishes: Google Maps reviews, December 2026. Branches: KonsaCard, Disco.pk or Google Maps. Menu prices: MenuPak, Foodies Pakistan and foodpanda.</p>
+<p>Places, ratings, liked dishes, phone numbers and opening times: Google Maps, December 2026. Branches: KonsaCard, Disco.pk or Google Maps. Menu prices: MenuPak, Foodies Pakistan and foodpanda.</p>
 <p>Distances are straight lines to the building or block, so the road is longer. Your location stays on your phone.</p>
 <p>${APP} does not belong to any bank, and it never asks for a card number.</p>`);
   const ticked = () => [...$('mine').querySelectorAll('input[value]:checked')].map(i => i.value);

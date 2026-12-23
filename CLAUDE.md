@@ -22,6 +22,7 @@ Each card's offers are a separate file, and the app downloads only the files of 
 - `data/cards.json`, one card per line: id, bank, name, short (button text), tag (under the percent), fee (Rs a year before tax, 0 = free), feeNote, waiver, needs (what the bank asks for), extra, note.
 - `data/offers/<card id>.json`: `source`, optional `end` for the whole list, `offers`: place name -> [percent, days, cap, note, end date]. Days are a string, 1 = Monday to 7 = Sunday. Cap 0 = no maximum listed. Offers past their end date hide themselves.
 - `data/places.json`, one place per line: name, food, area, address, rating, reviews, dishes, note, branches, branchSource, branchNote, menu, at. `at` is [latitude, longitude] from Google Maps, to the building or block; for a chain it sits on each branch instead. A place without it goes to the end of "Near me". Place names must match the offers files exactly.
+- Contact and breakfast (from Google Maps, 23 December 2026): `phone` (as Google shows it; for a chain it is the number on its first branch's listing, named in `phoneAt`), `open` (opening time, "HH:MM" 24-hour; one string for every day or seven, Monday first, "-" = closed, "0:00" = open 24 hours), `bf` (days, same format as offers, when the place serves breakfast: it opens by 9:30 AM that day, or with no hours listed, Google types it as a breakfast place or reviews describe breakfast, explained in `bfNote`). Sweet and chocolate shops get no `bf` even if they open early. Never invent a number: a place whose Google match was doubtful has no `phone`.
 
 - `data/perks/<card id>.json`: `sources`; `points` (null if none): name, rs (rupees spent for one point), value (rupees one point is worth, null if the bank does not publish it), expiry, earns, note; `feeSpend` (12-month spend that removes the fee) or `feePoints` (points that remove it); `apr`; `use` (ways to use points, `worth` in rupees each); `lounge`; `todo` (benefits to set up; never change an `id`, because ticks are saved by it); `careful`.
 
@@ -64,6 +65,7 @@ Estimate only: usual saving per meal with the chosen bill, times meals a month, 
 - Branches: https://konsacard.pk/restaurants/<name>/ , otherwise Google Maps. Cross-check for one place: https://takhfif.app/place/<name>
 
 ## Rules
+- Phone numbers and hours are from Google Maps: refresh them with the place's rating. The page tells people to call to confirm.
 - Never invent a discount, day, cap, branch, fee or rating. If two lists disagree, keep the better supported one and say so in the note.
 - A city listing does not prove that every branch takes part. Say "ask the branch first" unless a source names the branch.
 - A page that fails to load, or shows only part of its list, is not evidence that an offer ended. Keep the old data.
