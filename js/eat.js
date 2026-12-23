@@ -42,6 +42,14 @@ const bfLine = p => {
   return `<p class="bfl"><b>Breakfast</b>${t && t !== 'Closed' ? ', ' + esc(t[0].toLowerCase() + t.slice(1)) + (d === s.day ? '' : ' today') : ''}</p>`;
 };
 const call = p => p.phone ? `<a class="call" href="${tel(p)}">Call</a>` : '';
+// a place with no number from Google Maps: search for it
+const findNo = p => 'https://www.google.com/search?q=' + encodeURIComponent(`${p.name} ${CITY.name} phone number`);
+const callLine = p => p.phone
+  ? `<p class="cl"><a href="${tel(p)}">Call to confirm:&nbsp;<b>${esc(p.phone)}</b></a></p>`
+  : `<p class="cl">${link(findNo(p), 'Find the phone number')}</p>`;
+const callTop = p => p.phone
+  ? `<a class="ctop" href="${tel(p)}">Call to confirm the discount<small>${esc(p.phone)}${p.phoneAt ? ', ' + esc(p.phoneAt) + ' branch' : ''}</small></a>`
+  : `<a class="ctop alt" href="${esc(findNo(p))}" target="_blank" rel="noopener">Find the phone number<small>Not on Google Maps. Opens a search.</small></a>`;
 const ending = o => { const n = o.end ? daysLeft(o.end) : 99; return n > 14 ? '' : n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : 'Ends ' + date(o.end) };
 const text = new Map(); // search text, built once per place
 const haystack = p => text.get(p) ?? text.set(p, [p.name, p.address, p.food, p.dishes, ...branches(p).map(b => b.name + ' ' + b.address)].join(' ').toLowerCase()).get(p);
@@ -82,7 +90,8 @@ ${/ask first|confirm/i.test(p.note) ? `<p class="nt">${esc(p.note)}</p>` : ''}
 ${rest.length ? `<p class="mt">Also ${rest.map(x => esc(short(x)) + ' ' + x.off + '%' + (s.bill ? ` (save ${rs(saving(x, s.bill))})` : '')).join(', ')}</p>` : ''}
 ${p.dishes ? `<p class="mt">${esc(p.dishes)}</p>` : ''}
 ${where(p)}
-<div class="act"><button type="button" data-n="${n}">${p.menu ? 'Details and prices' : 'Details'}</button><button type="button" class="bt sb" data-s="${n}" aria-pressed="${saved}">${saved ? 'Saved' : 'Save'}</button>${link(here && branches(p).length ? map(p, shown(p)[0]) : map(p), 'Map')}${call(p)}</div></div></li>`;
+${callLine(p)}
+<div class="act"><button type="button" data-n="${n}">${p.menu ? 'Details and prices' : 'Details'}</button><button type="button" class="bt sb" data-s="${n}" aria-pressed="${saved}">${saved ? 'Saved' : 'Save'}</button>${link(here && branches(p).length ? map(p, shown(p)[0]) : map(p), 'Map')}</div></div></li>`;
 }
 function more() {
   if (drawn >= found.length) return;
@@ -144,7 +153,7 @@ function show(name, jump) {
   $('pn').textContent = name;
   $('ps').textContent = (p.rating ? `Rated ${p.rating.toFixed(1)}, ` : '') + p.food;
   const msg = `${name}, ${CITY.name}\n${o.off}% off with ${card(o.card).bank} ${card(o.card).name} (${when(o.days)}, ${limit(o)})${p.phone ? '\nPhone: ' + p.phone : ''}\n${map(p)}`;
-  $('pb').innerHTML = `<h3>Best card by day</h3><div class="wk">${[...ALL].map(d => { const x = live(p, d)[0]; return `<div class="${d === s.day ? 'now' : x ? '' : 'no'}">${DAY[d]}${x ? `<b>${x.off}%</b>${esc(card(x.card).tag)}` : '<b>None</b>'}</div>` }).join('')}</div>`
+  $('pb').innerHTML = callTop(p) + `<h3>Best card by day</h3><div class="wk">${[...ALL].map(d => { const x = live(p, d)[0]; return `<div class="${d === s.day ? 'now' : x ? '' : 'no'}">${DAY[d]}${x ? `<b>${x.off}%</b>${esc(card(x.card).tag)}` : '<b>None</b>'}</div>` }).join('')}</div>`
     + all(p).sort((a, b) => a.over - b.over || best(s.bill)(a, b)).map(line).join('')
     + contact(p)
     + branchList(p)

@@ -49,8 +49,8 @@ async def main():
         # breakfast filter and phone numbers
         await g.click('#more'); await g.click('#bfb'); await g.click('#done'); nb = await g.locator('#list li').count(); assert nb and nb == await g.locator('#list li:has-text("Breakfast")').count(); print('Breakfast', await g.inner_text('#n'))
         assert await g.locator('[data-u="bf"]').count() == 1; await g.evaluate('scrollTo(0,0)'); await g.screenshot(path='/tmp/app-11.png'); await g.click('#clear'); assert await g.locator('[data-u="bf"]').count() == 0
-        assert await g.locator('#list a.call[href^="tel:+92"]').count(); await g.fill('#q', 'eggspectation'); await g.wait_for_selector('[data-u="q"]'); await g.locator('h2 [data-n]').first.click()
-        t = await g.inner_text('#pb'); assert '+92' in t and 'Breakfast' in t and 'Opens 8 AM' in t, t; await g.locator('#pb h3:has-text("Call")').scroll_into_view_if_needed(); await g.screenshot(path='/tmp/app-12.png'); await g.click('#shut'); await g.click('#clear')
+        assert await g.locator('#list .cl a[href^="tel:+92"]').count(); await g.fill('#q', 'eggspectation'); await g.wait_for_selector('[data-u="q"]'); await g.locator('h2 [data-n]').first.click()
+        assert await g.locator('#pb a.ctop[href^="tel:+92"]').count() == 1; await g.screenshot(path='/tmp/app-13.png'); t = await g.inner_text('#pb'); assert '+92' in t and 'Breakfast' in t and 'Opens 8 AM' in t, t; await g.locator('#pb h3:has-text("Call")').scroll_into_view_if_needed(); await g.screenshot(path='/tmp/app-12.png'); await g.click('#shut'); await g.click('#clear')
         await g.fill('#q', 'packages mall'); await g.wait_for_selector('[data-u="q"]'); print('Packages Mall', await g.inner_text('#n')); await g.click('#clear')
         await g.locator('[data-s]').first.click(); await g.click('#fav'); assert await g.inner_text('#n') == '1 place'; await g.click('#fav')
         assert await wide(g) <= 390
